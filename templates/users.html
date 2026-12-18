@@ -1,0 +1,125 @@
+{{define "users"}}
+
+<div id="users" class="content section active">
+    <div class="section-header">
+        <h2 class="section-title">👥 Gerenciamento de Usuários</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addUserModal').style.display='block'">
+            ➕ Adicionar Usuário
+        </button>
+    </div>
+
+
+    {{if .IsEdit}}
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <h3 class="card-title">✏️ Editar Usuário</h3>
+        </div>
+        <form action="/users/{{.User.ID}}/edit" method="POST">
+            <div class="form-group">
+                <label class="form-label">Nome:</label>
+                <input type="text" name="name" class="form-input" value="{{.User.Name}}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email:</label>
+                <input type="email" name="email" class="form-input" value="{{.User.Email}}" required>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-success">💾 Salvar Alterações</button>
+                <a href="/users" class="btn btn-secondary">❌ Cancelar</a>
+            </div>
+        </form>
+    </div>
+    {{else if .ShowUserLoans}}
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <h3 class="card-title">📚 Empréstimos de {{.User.Name}}</h3>
+            <a href="/users" class="btn btn-secondary btn-sm">← Voltar aos Usuários</a>
+        </div>
+        <div style="padding: 15px;">
+            <p><strong>Email:</strong> {{.User.Email}}</p>
+            <p><strong>ID:</strong> {{.User.ID}}</p>
+        </div>
+    </div>
+
+    {{if .Loans}}
+    <div class="grid grid-2">
+        {{range .Loans}}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Empréstimo #{{.ID}}</h3>
+                <span class="card-status {{if eq .Status "active"}}status-active{{else}}status-returned{{end}}">
+                    {{if eq .Status "active"}}Ativo{{else}}Devolvido{{end}}
+                </span>
+            </div>
+            <p><strong>Livro:</strong>
+                {{if index $.BooksMap .BookID}}
+                {{(index $.BooksMap .BookID).Title}} por {{(index $.BooksMap .BookID).Author}}
+                {{else}}
+                Livro ID: {{.BookID}} (não encontrado)
+                {{end}}
+            </p>
+            <p><strong>Data do Empréstimo:</strong> {{.BorrowedAt.Format "02/01/2006 15:04"}}</p>
+            {{if eq .Status "returned"}}
+            <p><strong>Data da Devolução:</strong> {{.ReturnedAt.Format "02/01/2006 15:04"}}</p>
+            {{end}}
+            <div class="actions">
+                {{if eq .Status "active"}}
+                <form action="/loans/{{.ID}}/return" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-success btn-sm">📚 Devolver</button>
+                </form>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+    </div>
+    {{else}}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3>Nenhum empréstimo encontrado</h3>
+        <p>Este usuário ainda não possui empréstimos registrados.</p>
+    </div>
+    {{end}}
+    {{else}}
+
+    <div class="card" style="margin-bottom: 20px;">
+        <form action="/users/search" method="GET" style="display: flex; gap: 15px; align-items: end;">
+            <div class="form-group" style="flex: 1;">
+                <label class="form-label">Buscar usuários:</label>
+                <input type="text" name="q" class="form-input" placeholder="Nome ou email..." value="{{.SearchQuery}}">
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 Buscar</button>
+            {{if .SearchQuery}}
+            <a href="/users" class="btn btn-secondary">❌ Limpar</a>
+            {{end}}
+        </form>
+    </div>
+
+
+    <div class="grid grid-3">
+        {{range .Users}}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{.Name}}</h3>
+                <span class="card-status status-active">Ativo</span>
+            </div>
+            <p><strong>Email:</strong> {{.Email}}</p>
+            <p><strong>ID:</strong> {{.ID}}</p>
+            <div class="actions">
+                <a href="/users/{{.ID}}/edit" class="btn btn-primary btn-sm">✏️ Editar</a>
+                <a href="/users/{{.ID}}/loans" class="btn btn-warning btn-sm">📚 Ver Empréstimos</a>
+                <form action="/users/{{.ID}}/delete" method="POST" style="display: inline;"
+                    onsubmit="return confirm('Tem certeza que deseja excluir este usuário?')">
+                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Excluir</button>
+                </form>
+            </div>
+        </div>
+        {{else}}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+            <h3>Nenhum usuário encontrado</h3>
+            <p>Adicione seu primeiro usuário usando o botão acima.</p>
+        </div>
+        {{end}}
+    </div>
+    {{end}}
+</div>
+{{end}}

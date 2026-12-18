@@ -18,7 +18,7 @@ func NewBooksController(bookService models.BookService) *BooksController {
 	}
 }
 
-func (b *BooksController) RegisterRoutes(r *gin.Engine) {
+func (b *BooksController) RegisterRoutes(r *gin.RouterGroup) {
 	books := r.Group("/books")
 
 	{

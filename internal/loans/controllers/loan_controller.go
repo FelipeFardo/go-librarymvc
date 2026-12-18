@@ -18,7 +18,7 @@ func NewLoansController(loanService models.LoanService) *LoansController {
 	}
 }
 
-func (l *LoansController) RegisterRoutes(r *gin.Engine) {
+func (l *LoansController) RegisterRoutes(r *gin.RouterGroup) {
 	loans := r.Group("/loans")
 
 	{

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 
 	bookRepository "librarymvc/internal/books/repositories"
@@ -14,6 +15,8 @@ import (
 	bookcontroller "librarymvc/internal/books/controllers"
 	loancontroller "librarymvc/internal/loans/controllers"
 	usercontroller "librarymvc/internal/users/controllers"
+
+	webcontroller "librarymvc/internal/web/controller"
 )
 
 func main() {
@@ -31,9 +34,21 @@ func main() {
 	bookcontroller := bookcontroller.NewBooksController(bookService)
 	loancontroller := loancontroller.NewLoansController(loanService)
 
-	userController.RegisterRoutes(router)
-	bookcontroller.RegisterRoutes(router)
-	loancontroller.RegisterRoutes(router)
+	webController := webcontroller.NewWebController(bookService, userService, loanService)
+
+	config := cors.DefaultConfig()
+	config.AllowAllOrigins = true
+	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
+	config.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
+
+	router.Use(cors.New(config))
+
+	apiGroup := router.Group("/api")
+	userController.RegisterRoutes(apiGroup)
+	bookcontroller.RegisterRoutes(apiGroup)
+	loancontroller.RegisterRoutes(apiGroup)
+
+	webController.RegisterRoutes(router)
 
 	if err := router.Run(":8080"); err != nil {
 		panic(err)

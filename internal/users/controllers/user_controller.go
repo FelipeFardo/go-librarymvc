@@ -16,7 +16,7 @@ func NewUsersController(userService models.UserService) *UsersController {
 	return &UsersController{userService: userService}
 }
 
-func (c *UsersController) RegisterRoutes(r *gin.Engine) {
+func (c *UsersController) RegisterRoutes(r *gin.RouterGroup) {
 	users := r.Group("/users")
 
 	{
